@@ -8,6 +8,7 @@ import { MultisigController } from "./multisigController";
 import * as resources from "./resources";
 
 describe("test multisig controller query methods", () => {
+    const itLiveDevnet = process.env.RUN_LIVE_DEVNET_TESTS === "1" ? it : it.skip;
     const mockMultisigAddress: string = "erd1qqqqqqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqylllslmq6y6";
     const mockBoardMemberAddress = "erd1spyavw0956vq68xj8y4tenjpq2wd5a9p2c6j8gsz7ztyrnpxrruqzu66jx";
     const mockProposerAddress = "erd1k2s324ww2g0yj38qn2ch2jwctdy8mnfxep94q9arncc6xecg3xaq6mjse8";
@@ -23,7 +24,7 @@ describe("test multisig controller query methods", () => {
         });
     });
 
-    it("should create transaction for deploy multisig contract", async function () {
+    itLiveDevnet("should create transaction for deploy multisig contract", async function () {
         const alice = await Account.newFromPem(`${getTestWalletsPath()}/alice.pem`);
 
         const boardMemberOne = Address.newFromBech32("erd1spyavw0956vq68xj8y4tenjpq2wd5a9p2c6j8gsz7ztyrnpxrruqzu66jx");

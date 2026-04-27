@@ -3,11 +3,13 @@ import { TransactionsFactoryConfig } from "../core";
 import { Address } from "../core/address";
 import { DELEGATION_MANAGER_SC_ADDRESS_HEX, STAKING_SMART_CONTRACT_ADDRESS_HEX } from "../core/constants";
 import { getTestWalletsPath } from "../testutils";
-import { ValidatorPublicKey } from "../wallet";
+import { BLS, ValidatorPublicKey } from "../wallet";
 import { ValidatorsSigners } from "./validatorsSigner";
 import { ValidatorsTransactionsFactory } from "./validatorsTransactionsFactory";
 
 describe("test validator transactions factory", function () {
+    this.timeout(60000);
+
     const config = new TransactionsFactoryConfig({ chainID: "D" });
     const validatorsFactory = new ValidatorsTransactionsFactory({ config: config });
     const validatorsPath = `${getTestWalletsPath()}/validators.pem`;
@@ -19,6 +21,10 @@ describe("test validator transactions factory", function () {
             "hex",
         ),
     );
+
+    before(async function () {
+        await BLS.initIfNecessary();
+    });
 
     it("should create 'Transaction' for staking from file path", async function () {
         const transaction = await validatorsFactory.createTransactionForStaking(alice, {

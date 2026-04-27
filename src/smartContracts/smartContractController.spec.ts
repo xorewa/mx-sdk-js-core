@@ -10,6 +10,7 @@ import { bigIntToBuffer } from "../tokenOperations/codec";
 import { SmartContractController } from "./smartContractController";
 
 describe("test smart contract queries controller", () => {
+    const itLiveDevnet = process.env.RUN_LIVE_DEVNET_TESTS === "1" ? it : it.skip;
     describe("createQuery", () => {
         it("works without ABI, when arguments are buffers", function () {
             const controller = new SmartContractController({
@@ -278,7 +279,7 @@ describe("test smart contract queries controller", () => {
             assert.equal(transaction.gasLimit, 123456789n);
         });
 
-        it("should estimate gas using gasLimitEstimator", async function () {
+        itLiveDevnet("should estimate gas using gasLimitEstimator", async function () {
             const alice = await Account.newFromPem(`${getTestWalletsPath()}/alice.pem`);
             const networkProvider = new ProxyNetworkProvider("https://devnet-gateway.multiversx.com");
 

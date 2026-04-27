@@ -5,6 +5,7 @@ import { Address, Token, TokenTransfer } from "../core";
 import { DevnetEntrypoint } from "../entrypoints/entrypoints";
 import { UserSecretKey } from "../wallet";
 describe("test transfers controller", function () {
+    const itLiveDevnet = process.env.RUN_LIVE_DEVNET_TESTS === "1" ? it : it.skip;
     const walletsPath = path.join("src", "testdata", "testwallets");
     const sender = new Account(
         UserSecretKey.fromString("bdf3c95c4b0bcbacd828b148231a10c25f93286befe92077b5d096055fb4e96a"),
@@ -19,7 +20,7 @@ describe("test transfers controller", function () {
         grace = await Account.newFromPem(path.join(walletsPath, "grace.pem"));
     });
 
-    it("should send relayed with no native balance", async function () {
+    itLiveDevnet("should send relayed with no native balance", async function () {
         sender.nonce = await entrypoint.recallAccountNonce(sender.address);
         const token = new Token({ identifier: "USDC-350c4e" });
         const transfer = new TokenTransfer({ token: token, amount: 7n });

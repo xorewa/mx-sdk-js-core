@@ -581,7 +581,7 @@ describe("test smart contract transactions factory", function () {
         assert.equal(Buffer.from(tx1.data!).toString(), `upgradeContract@abba@0504@2a@2a@2a`);
 
         // Fallback to the "upgrade" endpoint.
-        (<any>abi).upgradeConstructorDefinition = undefined;
+        (abi as any).upgradeConstructorDefinition = undefined;
 
         const tx2 = await factory.createTransactionForUpgrade(sender, {
             contract: receiver,
@@ -593,7 +593,7 @@ describe("test smart contract transactions factory", function () {
         assert.equal(Buffer.from(tx2.data!).toString(), `upgradeContract@abba@0504@2a@2a`);
 
         // Fallback to the constructor.
-        (<any>abi).endpoints.length = 0;
+        (abi as any).endpoints.length = 0;
 
         const tx3 = await factory.createTransactionForUpgrade(sender, {
             contract: receiver,
@@ -605,7 +605,7 @@ describe("test smart contract transactions factory", function () {
         assert.equal(Buffer.from(tx3.data!).toString(), `upgradeContract@abba@0504@2a`);
 
         // No fallbacks.
-        (<any>abi).constructorDefinition = undefined;
+        (abi as any).constructorDefinition = undefined;
 
         try {
             await factory.createTransactionForUpgrade(sender, {

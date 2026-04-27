@@ -402,9 +402,9 @@ describe("test binary codec (advanced)", () => {
         assert.deepEqual(codec.encodeNested(blue), Buffer.from([0xff]));
         assert.deepEqual(codec.encodeTopLevel(blue), Buffer.from([0xff]));
 
-        assert.isTrue(orange.equals(<EnumValue>codec.decodeTopLevel(Buffer.from([]), enumType)));
-        assert.isTrue(green.equals(<EnumValue>codec.decodeTopLevel(Buffer.from([0x01]), enumType)));
-        assert.isTrue(blue.equals(<EnumValue>codec.decodeTopLevel(Buffer.from([0xff]), enumType)));
+        assert.isTrue(orange.equals(codec.decodeTopLevel(Buffer.from([]), enumType) as EnumValue));
+        assert.isTrue(green.equals(codec.decodeTopLevel(Buffer.from([0x01]), enumType) as EnumValue));
+        assert.isTrue(blue.equals(codec.decodeTopLevel(Buffer.from([0xff]), enumType) as EnumValue));
 
         let [decoded] = codec.decodeNested(Buffer.from([0x00]), enumType);
         assert.deepEqual(decoded, orange);

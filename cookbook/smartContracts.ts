@@ -134,8 +134,7 @@ import {
     //  Even further, you can use a mix of `class:TypedValue` objects and plain JavaScript values and objects. For example:
 
     // ```js
-    // let args = [new U32Value(42), "hello", { foo: "bar" }, new TokenIdentifierValue("TEST-abcdef")];
-    // ```
+    // let args = [new U32Value(42), "hello", { foo: "bar" }, new TokenIdentifierValue("TEST-abcdef")];    // ```
     // :::
 
     // #### Parsing contract deployment transactions

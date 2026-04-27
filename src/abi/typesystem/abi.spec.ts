@@ -66,7 +66,7 @@ describe("test abi", () => {
         assert.equal(returnsManagedDecimalVariable.output[0].type.getName(), "ManagedDecimal");
         assert.equal(returnsManagedDecimalVariable.output[0].type.getMetadata(), "usize");
 
-        let fieldDefinitions = (<StructType>getLotteryInfo.output[0].type).getFieldsDefinitions();
+        let fieldDefinitions = (getLotteryInfo.output[0].type as StructType).getFieldsDefinitions();
         assert.instanceOf(fieldDefinitions[0].type, TokenIdentifierType);
         assert.instanceOf(fieldDefinitions[5].type, BytesType);
     });
@@ -95,8 +95,8 @@ describe("test abi", () => {
         let dummyType = abi.getStruct("Dummy");
         let fooType = abi.getStruct("Foo");
         let barType = abi.getStruct("Bar");
-        let fooTypeFromBarType = <StructType>barType.getFieldDefinition("foo")!.type;
-        let dummyTypeFromFooTypeFromBarType = <StructType>fooTypeFromBarType.getFieldDefinition("dummy")!.type;
+        let fooTypeFromBarType = barType.getFieldDefinition("foo")!.type as StructType;
+        let dummyTypeFromFooTypeFromBarType = fooTypeFromBarType.getFieldDefinition("dummy")!.type as StructType;
 
         assert.equal(dummyType.getClassName(), StructType.ClassName);
         assert.equal(fooType.getClassName(), StructType.ClassName);

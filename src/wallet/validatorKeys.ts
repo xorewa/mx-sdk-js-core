@@ -8,9 +8,35 @@ export const VALIDATOR_PUBKEY_LENGTH = 96;
 export class BLS {
     private static isInitialized: boolean = false;
     public static bls: any;
+    private static originalFetch: typeof globalThis.fetch | undefined;
+    private static fetchPatchedForNode: boolean = false;
+
+    private static patchFetchForNodeWasmLoading() {
+        if (BLS.fetchPatchedForNode || typeof process === "undefined" || typeof globalThis.fetch !== "function") {
+            return;
+        }
+
+        BLS.originalFetch = globalThis.fetch.bind(globalThis);
+        globalThis.fetch = ((input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+            if (typeof input === "string" && input.startsWith("/")) {
+                const { readFileSync } = require("fs");
+                const buffer = readFileSync(input);
+                return Promise.resolve(
+                    new Response(buffer, {
+                        status: 200,
+                        headers: { "Content-Type": "application/wasm" },
+                    }),
+                );
+            }
+
+            return BLS.originalFetch!(input, init);
+        }) as typeof globalThis.fetch;
+        BLS.fetchPatchedForNode = true;
+    }
 
     private static loadBLSModule() {
         if (!BLS.bls) {
+            BLS.patchFetchForNodeWasmLoading();
             try {
                 BLS.bls = require("@multiversx/sdk-bls-wasm");
             } catch (error) {

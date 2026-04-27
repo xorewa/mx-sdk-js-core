@@ -6,6 +6,7 @@ import { loadAbiRegistry } from "../testutils";
 import { DevnetEntrypoint } from "./entrypoints";
 
 describe("TestEntrypoint", function () {
+    const itLiveDevnet = process.env.RUN_LIVE_DEVNET_TESTS === "1" ? it : it.skip;
     const entrypoint = new DevnetEntrypoint();
 
     before(async function () {});
@@ -81,7 +82,7 @@ describe("TestEntrypoint", function () {
         assert.deepEqual(transaction.relayerSignature, new Uint8Array());
     });
 
-    it("contract flow", async function () {
+    itLiveDevnet("contract flow", async function () {
         this.timeout(30000);
         const abi = await loadAbiRegistry("src/testdata/adder.abi.json");
         const filePath = path.join("src", "testdata", "testwallets", "grace.pem");
@@ -135,7 +136,7 @@ describe("TestEntrypoint", function () {
         assert.equal(account.publicKey.valueOf().length, 32);
     });
 
-    it("should estimate gas limit", async () => {
+    itLiveDevnet("should estimate gas limit", async () => {
         const entrypoint = new DevnetEntrypoint({ withGasLimitEstimator: true, gasLimitMultiplier: 1.5 });
         const controller = entrypoint.createTransfersController();
         const filePath = path.join("src", "testdata", "testwallets", "alice.pem");

@@ -4,10 +4,12 @@ import { Account } from "../accounts";
 import { Address } from "../core";
 import { DELEGATION_MANAGER_SC_ADDRESS_HEX, STAKING_SMART_CONTRACT_ADDRESS_HEX } from "../core/constants";
 import { DevnetEntrypoint } from "../entrypoints/entrypoints";
-import { ValidatorPublicKey } from "../wallet";
+import { BLS, ValidatorPublicKey } from "../wallet";
 import { ValidatorsSigners } from "./validatorsSigner";
 
 describe("test validator controller", function () {
+    this.timeout(60000);
+
     const walletsPath = path.join("src", "testdata", "testwallets");
     const validatorsPath = path.join(walletsPath, "validators.pem");
     const entrypoint = new DevnetEntrypoint();
@@ -21,6 +23,10 @@ describe("test validator controller", function () {
         ),
     );
     const validatorController = entrypoint.createValidatorsController();
+
+    before(async function () {
+        await BLS.initIfNecessary();
+    });
 
     beforeEach(async function () {
         alice = await Account.newFromPem(path.join(walletsPath, "alice.pem"));
