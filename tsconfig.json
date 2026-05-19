@@ -20,6 +20,11 @@
         "esModuleInterop": true,
         "declaration": true
     },
+    "references": [
+        {
+            "path": "./tsconfig.tests.json"
+        }
+    ],
     "include": [
         "src/**/*"
     ],
