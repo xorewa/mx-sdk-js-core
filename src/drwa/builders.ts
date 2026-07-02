@@ -124,10 +124,6 @@ function bigIntArg(value: bigint | number): string {
     return numberToPaddedHex(value);
 }
 
-function stringArgs(values: string[]): string[] {
-    return values.map((value) => stringArg(value));
-}
-
 function uint32Bytes(value: number): Buffer {
     const buffer = Buffer.alloc(4);
     buffer.writeUInt32BE(value, 0);
@@ -193,6 +189,16 @@ function pushLengthPrefixed(parts: Buffer[], value: Uint8Array): void {
     parts.push(Buffer.from(value));
 }
 
+function listBytesArg(values: string[]): string {
+    const parts: Buffer[] = [uint32Bytes(values.length)];
+
+    for (const value of values) {
+        pushLengthPrefixed(parts, Buffer.from(value, "utf8"));
+    }
+
+    return Buffer.concat(parts).toString("hex");
+}
+
 export function buildRegisterAssetData(
 	tokenID: string,
 	carrierType: string,
@@ -228,8 +234,8 @@ export function buildSetTokenPolicyData(
         boolArg(globalPause),
         boolArg(strictAuditorMode),
         boolArg(metadataProtectionEnabled),
-        ...stringArgs(allowedInvestorClasses),
-        ...stringArgs(allowedJurisdictions),
+        listBytesArg(allowedInvestorClasses),
+        listBytesArg(allowedJurisdictions),
     ]);
 }
 

@@ -17,6 +17,20 @@ import {
     newHolderMirrorSyncOperation,
 } from "./builders";
 
+function listBytesHex(values: string[]): string {
+    const parts: Buffer[] = [Buffer.alloc(4)];
+    parts[0].writeUInt32BE(values.length, 0);
+
+    for (const value of values) {
+        const bytes = Buffer.from(value, "utf8");
+        const len = Buffer.alloc(4);
+        len.writeUInt32BE(bytes.length, 0);
+        parts.push(len, bytes);
+    }
+
+    return Buffer.concat(parts).toString("hex");
+}
+
 describe("drwa builders", () => {
     it("builds registerAsset data", () => {
         const data = buildRegisterAssetData("CARBON-123", "commodity", "carbon", "policy-1");
@@ -147,9 +161,20 @@ describe("drwa builders", () => {
         assert.equal(
             data,
             `setTokenPolicy@${utf8ToHex("CARBON-123")}@01@00@01@00` +
-                `@${utf8ToHex("QIB")}@${utf8ToHex("ACCREDITED")}` +
-                `@${utf8ToHex("SG")}@${utf8ToHex("US")}`,
+                `@${listBytesHex(["QIB", "ACCREDITED"])}` +
+                `@${listBytesHex(["SG", "US"])}`,
         );
+        assert.equal(data.split("@").length, 8);
+    });
+
+    it("builds setTokenPolicy data with empty allow-lists", () => {
+        const data = buildSetTokenPolicyData("CARBON-123", false, false, false, false, [], []);
+
+        assert.equal(
+            data,
+            `setTokenPolicy@${utf8ToHex("CARBON-123")}@00@00@00@00@${listBytesHex([])}@${listBytesHex([])}`,
+        );
+        assert.equal(data.split("@").length, 8);
     });
 
     it("builds recordAttestation data", () => {
