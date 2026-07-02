@@ -160,11 +160,19 @@ export function buildReverseIssuanceLotData(
 
 export function buildInitiateRetirementData(
     retirementID: string,
+    lotID: string,
     projectID: string,
     amountScaled: bigint | number,
     beneficiary: Address,
 ): string {
-    return join(["initiateRetirement", stringArg(retirementID), stringArg(projectID), uintArg(amountScaled), addressArg(beneficiary)]);
+    return join([
+        "initiateRetirement",
+        stringArg(retirementID),
+        stringArg(lotID),
+        stringArg(projectID),
+        uintArg(amountScaled),
+        addressArg(beneficiary),
+    ]);
 }
 
 export function buildConfirmRetirementBurnData(retirementID: string, burnTxHash: string): string {

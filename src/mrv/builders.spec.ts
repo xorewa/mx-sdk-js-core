@@ -89,8 +89,9 @@ describe("mrv builders", () => {
         );
 
         assert.equal(
-            buildInitiateRetirementData("ret-1", "project-1", 1000n, beneficiary),
-            `initiateRetirement@${utf8ToHex("ret-1")}@${utf8ToHex("project-1")}@03e8@${beneficiary.getPublicKey().toString("hex")}`,
+            buildInitiateRetirementData("ret-1", "lot-1", "project-1", 1000n, beneficiary),
+            `initiateRetirement@${utf8ToHex("ret-1")}@${utf8ToHex("lot-1")}` +
+                `@${utf8ToHex("project-1")}@03e8@${beneficiary.getPublicKey().toString("hex")}`,
         );
         assert.equal(buildConfirmRetirementBurnData("ret-1", "txhash"), `confirmRetirementBurn@${utf8ToHex("ret-1")}@${utf8ToHex("txhash")}`);
         assert.equal(
