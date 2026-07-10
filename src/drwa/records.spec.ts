@@ -34,6 +34,55 @@ describe("drwa records", () => {
         assert.equal(record.receiveLocked, false);
         assert.equal(record.auditorAuthorized, false);
         assert.equal(record.policyVersionEvaluated, 4n);
+        assert.equal(record.lockUntilRound, 0n);
+        assert.equal(record.travelRuleAttested, false);
+        assert.equal(record.sanctionsCleared, false);
+        assert.equal(record.sanctionsScreeningCid, "");
+        assert.equal(record.uboParentEntity, "");
+        assert.equal(record.ownershipPct, 0);
+    });
+
+    it("decodes JSON holder mirror records with extension fields", () => {
+        const body = Buffer.from(
+            JSON.stringify({
+                holder_policy_version: 7,
+                kyc_status: "approved",
+                aml_status: "clear",
+                investor_class: "QIB",
+                jurisdiction_code: "SG",
+                expiry_round: 99,
+                transfer_locked: true,
+                receive_locked: false,
+                auditor_authorized: true,
+                policy_version_evaluated: 4,
+                lock_until_round: 123,
+                travel_rule_attested: true,
+                sanctions_cleared: true,
+                sanctions_screening_cid: "cid:screening/123",
+                ubo_parent_entity: "entity:parent-1",
+                ownership_pct: 2500,
+            }),
+            "utf8",
+        );
+
+        const record = decodeHolderMirrorRecord(body);
+
+        assert.equal(record.holderPolicyVersion, 7n);
+        assert.equal(record.kycStatus, "approved");
+        assert.equal(record.amlStatus, "clear");
+        assert.equal(record.investorClass, "QIB");
+        assert.equal(record.jurisdictionCode, "SG");
+        assert.equal(record.expiryRound, 99n);
+        assert.equal(record.transferLocked, true);
+        assert.equal(record.receiveLocked, false);
+        assert.equal(record.auditorAuthorized, true);
+        assert.equal(record.policyVersionEvaluated, 4n);
+        assert.equal(record.lockUntilRound, 123n);
+        assert.equal(record.travelRuleAttested, true);
+        assert.equal(record.sanctionsCleared, true);
+        assert.equal(record.sanctionsScreeningCid, "cid:screening/123");
+        assert.equal(record.uboParentEntity, "entity:parent-1");
+        assert.equal(record.ownershipPct, 2500);
     });
 
     it("decodes holder profile records", () => {

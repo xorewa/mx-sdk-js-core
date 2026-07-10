@@ -203,14 +203,12 @@ export function buildRegisterAssetData(
 	tokenID: string,
 	carrierType: string,
 	assetClass: string,
-	policyID: string,
 ): string {
     return joinDataParts([
         "registerAsset",
         stringArg(tokenID),
         stringArg(carrierType),
         stringArg(assetClass),
-        stringArg(policyID),
 	]);
 }
 
@@ -226,6 +224,8 @@ export function buildSetTokenPolicyData(
     metadataProtectionEnabled: boolean,
     allowedInvestorClasses: string[],
     allowedJurisdictions: string[],
+    travelRuleRequired = false,
+    sanctionsScreeningEnabled = false,
 ): string {
     return joinDataParts([
         "setTokenPolicy",
@@ -236,6 +236,8 @@ export function buildSetTokenPolicyData(
         boolArg(metadataProtectionEnabled),
         listBytesArg(allowedInvestorClasses),
         listBytesArg(allowedJurisdictions),
+        boolArg(travelRuleRequired),
+        boolArg(sanctionsScreeningEnabled),
     ]);
 }
 
@@ -278,6 +280,12 @@ export function buildSyncHolderComplianceData(
     transferLocked: boolean,
     receiveLocked: boolean,
     auditorAuthorized: boolean,
+    lockUntilRound: bigint | number = 0,
+    travelRuleAttested = false,
+    sanctionsCleared = false,
+    sanctionsScreeningCid = "",
+    uboParentEntity = "",
+    ownershipPct = 0,
 ): string {
     return joinDataParts([
         "syncHolderCompliance",
@@ -291,6 +299,12 @@ export function buildSyncHolderComplianceData(
         boolArg(transferLocked),
         boolArg(receiveLocked),
         boolArg(auditorAuthorized),
+        bigIntArg(lockUntilRound),
+        boolArg(travelRuleAttested),
+        boolArg(sanctionsCleared),
+        stringArg(sanctionsScreeningCid),
+        stringArg(uboParentEntity),
+        bigIntArg(ownershipPct),
     ]);
 }
 
@@ -421,14 +435,12 @@ export function buildUpdateAssetData(
     tokenID: string,
     carrierType: string,
     assetClass: string,
-    policyID: string,
 ): string {
     return joinDataParts([
         "updateAsset",
         stringArg(tokenID),
         stringArg(carrierType),
         stringArg(assetClass),
-        stringArg(policyID),
     ]);
 }
 

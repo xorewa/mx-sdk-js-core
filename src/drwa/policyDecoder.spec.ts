@@ -7,19 +7,21 @@ describe("test drwa policy decoder", () => {
             identifier: "RWA-123456",
             drwa: {
                 regulated: true,
-                policyId: "policy-1",
                 tokenPolicyVersion: 7,
                 globalPause: false,
                 strictAuditorMode: true,
+                travel_rule_required: true,
+                sanctions_screening_enabled: false,
             },
         });
 
         assert.deepEqual(summary, {
             regulated: true,
-            policyId: "policy-1",
             tokenPolicyVersion: 7,
             globalPause: false,
             strictAuditorMode: true,
+            travelRuleRequired: true,
+            sanctionsScreeningEnabled: false,
         });
         assert.isTrue(isDrwaToken({ drwa: { regulated: true } }));
     });

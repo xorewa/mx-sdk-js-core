@@ -33,10 +33,10 @@ function listBytesHex(values: string[]): string {
 
 describe("drwa builders", () => {
     it("builds registerAsset data", () => {
-        const data = buildRegisterAssetData("CARBON-123", "commodity", "carbon", "policy-1");
+        const data = buildRegisterAssetData("CARBON-123", "commodity", "carbon");
         assert.equal(
             data,
-            "registerAsset@434152424f4e2d313233@636f6d6d6f64697479@636172626f6e@706f6c6963792d31",
+            "registerAsset@434152424f4e2d313233@636f6d6d6f64697479@636172626f6e",
         );
     });
 
@@ -70,7 +70,8 @@ describe("drwa builders", () => {
             data,
             `syncHolderCompliance@${utf8ToHex("CARBON-123")}@${holderHex}` +
                 `@${utf8ToHex("approved")}@${utf8ToHex("approved")}` +
-                `@${utf8ToHex("QIB")}@${utf8ToHex("US")}@09@01@00@01`,
+                `@${utf8ToHex("QIB")}@${utf8ToHex("US")}@09@01@00@01` +
+                `@00@00@00@@@00`,
         );
     });
 
@@ -162,9 +163,9 @@ describe("drwa builders", () => {
             data,
             `setTokenPolicy@${utf8ToHex("CARBON-123")}@01@00@01@00` +
                 `@${listBytesHex(["QIB", "ACCREDITED"])}` +
-                `@${listBytesHex(["SG", "US"])}`,
+                `@${listBytesHex(["SG", "US"])}@00@00`,
         );
-        assert.equal(data.split("@").length, 8);
+        assert.equal(data.split("@").length, 10);
     });
 
     it("builds setTokenPolicy data with empty allow-lists", () => {
@@ -172,9 +173,9 @@ describe("drwa builders", () => {
 
         assert.equal(
             data,
-            `setTokenPolicy@${utf8ToHex("CARBON-123")}@00@00@00@00@${listBytesHex([])}@${listBytesHex([])}`,
+            `setTokenPolicy@${utf8ToHex("CARBON-123")}@00@00@00@00@${listBytesHex([])}@${listBytesHex([])}@00@00`,
         );
-        assert.equal(data.split("@").length, 8);
+        assert.equal(data.split("@").length, 10);
     });
 
     it("builds recordAttestation data", () => {

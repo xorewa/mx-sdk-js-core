@@ -9,6 +9,12 @@ export interface HolderMirrorRecord {
     transferLocked: boolean;
     receiveLocked: boolean;
     auditorAuthorized: boolean;
+    lockUntilRound: bigint;
+    travelRuleAttested: boolean;
+    sanctionsCleared: boolean;
+    sanctionsScreeningCid: string;
+    uboParentEntity: string;
+    ownershipPct: number;
 }
 
 export interface HolderProfileRecord {
@@ -65,6 +71,34 @@ export interface AuthActionApprovalRecord {
 }
 
 export function decodeHolderMirrorRecord(body: Uint8Array): HolderMirrorRecord {
+    if (body[0] === 123) {
+        const parsed = JSON.parse(Buffer.from(body).toString("utf8"));
+        const record: HolderMirrorRecord = {
+            holderPolicyVersion: readJsonBigInt(parsed.holder_policy_version ?? parsed.holderPolicyVersion),
+            kycStatus: String(parsed.kyc_status ?? parsed.kycStatus ?? ""),
+            amlStatus: String(parsed.aml_status ?? parsed.amlStatus ?? ""),
+            investorClass: String(parsed.investor_class ?? parsed.investorClass ?? ""),
+            jurisdictionCode: String(parsed.jurisdiction_code ?? parsed.jurisdictionCode ?? ""),
+            expiryRound: readJsonBigInt(parsed.expiry_round ?? parsed.expiryRound),
+            transferLocked: (parsed.transfer_locked ?? parsed.transferLocked) === true,
+            receiveLocked: (parsed.receive_locked ?? parsed.receiveLocked) === true,
+            auditorAuthorized: (parsed.auditor_authorized ?? parsed.auditorAuthorized) === true,
+            lockUntilRound: readJsonBigInt(parsed.lock_until_round ?? parsed.lockUntilRound),
+            travelRuleAttested: (parsed.travel_rule_attested ?? parsed.travelRuleAttested) === true,
+            sanctionsCleared: (parsed.sanctions_cleared ?? parsed.sanctionsCleared) === true,
+            sanctionsScreeningCid: String(
+                parsed.sanctions_screening_cid ?? parsed.sanctionsScreeningCid ?? "",
+            ),
+            uboParentEntity: String(parsed.ubo_parent_entity ?? parsed.uboParentEntity ?? ""),
+            ownershipPct: Number(parsed.ownership_pct ?? parsed.ownershipPct ?? 0),
+        };
+        const policyVersionEvaluated = parsed.policy_version_evaluated ?? parsed.policyVersionEvaluated;
+        if (policyVersionEvaluated !== undefined && policyVersionEvaluated !== null) {
+            record.policyVersionEvaluated = readJsonBigInt(policyVersionEvaluated);
+        }
+        return record;
+    }
+
     const cursor = new RecordCursor(body);
     const record: HolderMirrorRecord = {
         holderPolicyVersion: cursor.readUint64("holderPolicyVersion"),
@@ -76,12 +110,37 @@ export function decodeHolderMirrorRecord(body: Uint8Array): HolderMirrorRecord {
         transferLocked: cursor.readBool("transferLocked"),
         receiveLocked: cursor.readBool("receiveLocked"),
         auditorAuthorized: cursor.readBool("auditorAuthorized"),
+        lockUntilRound: 0n,
+        travelRuleAttested: false,
+        sanctionsCleared: false,
+        sanctionsScreeningCid: "",
+        uboParentEntity: "",
+        ownershipPct: 0,
     };
     if (cursor.remaining() === 8) {
         record.policyVersionEvaluated = cursor.readUint64("policyVersionEvaluated");
     }
     cursor.assertExhausted("holder mirror record");
     return record;
+}
+
+function readJsonBigInt(value: unknown): bigint {
+    if (value === undefined || value === null) {
+        return 0n;
+    }
+    if (typeof value === "bigint") {
+        return value;
+    }
+    if (typeof value === "number") {
+        if (!Number.isInteger(value)) {
+            throw new Error(`invalid integer value ${value}`);
+        }
+        return BigInt(value);
+    }
+    if (typeof value === "string" && value.length > 0) {
+        return BigInt(value);
+    }
+    return 0n;
 }
 
 export function decodeHolderProfileRecord(body: Uint8Array): HolderProfileRecord {

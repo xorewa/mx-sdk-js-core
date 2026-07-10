@@ -1,9 +1,10 @@
 export interface DrwaPolicySummary {
     regulated: boolean;
-    policyId?: string;
     tokenPolicyVersion?: number;
     globalPause?: boolean;
     strictAuditorMode?: boolean;
+    travelRuleRequired?: boolean;
+    sanctionsScreeningEnabled?: boolean;
 }
 
 export function getDrwaPolicySummary(tokenResponse: any): DrwaPolicySummary | undefined {
@@ -14,7 +15,6 @@ export function getDrwaPolicySummary(tokenResponse: any): DrwaPolicySummary | un
 
     return {
         regulated: Boolean(drwa.regulated ?? drwa.enabled ?? drwa.isDrwa),
-        policyId: drwa.policyId,
         tokenPolicyVersion:
             typeof drwa.tokenPolicyVersion === "number"
                 ? drwa.tokenPolicyVersion
@@ -23,6 +23,9 @@ export function getDrwaPolicySummary(tokenResponse: any): DrwaPolicySummary | un
                   : undefined,
         globalPause: drwa.globalPause,
         strictAuditorMode: drwa.strictAuditorMode,
+        travelRuleRequired: drwa.travelRuleRequired ?? drwa.travel_rule_required,
+        sanctionsScreeningEnabled:
+            drwa.sanctionsScreeningEnabled ?? drwa.sanctions_screening_enabled,
     };
 }
 
