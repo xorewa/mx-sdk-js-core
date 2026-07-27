@@ -1,3 +1,4 @@
+# Inactive: requires an Xorewa-owned localnet and CLI package before re-enablement.
 name: MultiversX Integration Tests
 
 on:

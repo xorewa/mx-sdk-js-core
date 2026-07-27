@@ -1,3 +1,4 @@
+# Inactive: release-triggered documentation publication requires explicit Xorewa ownership and release policy.
 name: Update docs
 
 on:

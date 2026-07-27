@@ -5,7 +5,8 @@ name: Build and Test
 
 on:
   pull_request:
-  workflow_dispatch:
+    branches:
+      - NewArc
 
 permissions:
   contents: read
